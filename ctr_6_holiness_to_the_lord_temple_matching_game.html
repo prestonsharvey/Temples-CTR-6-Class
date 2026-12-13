@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiness to the Lord — CTR 6 Temple Matching Game</title>
+
+  <!--
+    ==========================================================================
+    GITHUB PAGES HOSTING INSTRUCTIONS:
+    1. Create a new repository on GitHub (e.g., "ctr6-temple-match").
+    2. Upload BOTH this file (`index.html`) and your collage image
+       (`temples_holiness_to_the_lord_2.jpeg`) into the root folder of the repo.
+    3. Go to Settings -> Pages -> Source: "Deploy from a branch" -> Branch: "main" (root).
+    4. GitHub will publish a live link you can open on an iPad, laptop, or classroom TV!
+
+    LOCAL / OFFLINE FALLBACK:
+    If you open `index.html` directly on your computer and browser security blocks
+    reading local pixels from disk, a friendly "Choose Collage Image" button will
+    automatically appear so you can select `temples_holiness_to_the_lord_2.jpeg`.
+    ==========================================================================
+  -->
+
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            templeNavy: '#1E3A5F',
+            templeGold: '#D4A037',
+            templeSky: '#EEF5FC',
+            templeSage: '#2E7D5B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #f3f7fc 0%, #e7eff8 50%, #f8f5ec 100%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Gentle animations for kid-friendly visual feedback */
+    @keyframes popMatch {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      75% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-pop {
+      animation: popMatch 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* Memory Card 3D Flip Styling */
+    .memory-card-perspective {
+      perspective: 1000px;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .memory-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Top Header & Classroom Controls -->
+  <header class="bg-templeNavy text-white shadow-lg border-b-4 border-templeGold sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Title & Subtitle -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center shrink-0 shadow-inner">
+          <!-- Simple Temple Spire SVG Icon -->
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L10.5 6H9V9H7V13H5V21H19V13H17V9H15V6H13.5L12 2ZM10 15H14V19H10V15Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider rounded-full bg-amber-400 text-slate-900">CTR 6 Primary</span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Holiness to the Lord</h1>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-100">Match each temple inscription around the world with its language and temple!</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mode Toggle -->
+        <div class="inline-flex rounded-2xl bg-slate-900/50 p-1 border border-white/15">
+          <button id="btnModeBoard" onclick="setGameMode('board')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-white text-templeNavy shadow cursor-pointer">
+            Board Match
+          </button>
+          <button id="btnModeMemory" onclick="setGameMode('memory')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-sky-100 hover:text-white cursor-pointer">
+            Memory Flip
+          </button>
+        </div>
+
+        <!-- Shuffle / New Game -->
+        <button onclick="resetCurrentGame()" class="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Shuffle / New Game
+        </button>
+
+        <!-- Teacher Key Toggle -->
+        <button id="btnTeacherKey" onclick="toggleTeacherKey()" class="px-3.5 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/60 text-amber-200 text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="teacherKeyLabel">Teacher Key: Off</span>
+        </button>
+
+        <!-- Lesson Wrap-Up Button -->
+        <button onclick="openWrapUpModal()" class="px-3.5 py-2 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/50 text-white text-sm font-bold transition cursor-pointer">
+          Lesson Wrap-Up
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 py-5 sm:px-6">
+
+    <!-- Local File Fallback Banner (only shown if automatic image slicing is blocked or file missing) -->
+    <div id="fallbackBanner" class="hidden mb-5 bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+        <div>
+          <h2 class="font-bold text-amber-950 text-base">Select Collage Image to Crop Temple Photos</h2>
+          <p class="text-sm text-amber-900">
+            When hosted on GitHub Pages with <code class="bg-amber-200/70 px-1.5 py-0.5 rounded font-mono text-xs">temples_holiness_to_the_lord_2.jpeg</code>, the 10 photos load automatically. Because this file was opened locally, please choose <code class="bg-amber-200/70 px-1.5 py-0.5 rounded font-mono text-xs">temples_holiness_to_the_lord_2.jpeg</code> once to slice the 10 temple tiles:
+          </p>
+        </div>
+      </div>
+      <label class="px-4 py-2.5 rounded-xl bg-templeNavy hover:bg-slate-800 text-white font-bold text-sm cursor-pointer shadow shrink-0 text-center">
+        Choose Collage Image
+        <input id="collageFileInput" type="file" accept="image/*" class="hidden" onchange="handleManualImageUpload(event)" />
+      </label>
+    </div>
+
+    <!-- Status / Score Bar -->
+    <div class="mb-5 bg-white/90 backdrop-blur rounded-2xl p-3.5 sm:px-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="statusInstruction" class="text-sm sm:text-base font-bold text-templeNavy">
+          Tap a Language &amp; Temple card, then tap its matching Temple Inscription photo (or drag &amp; drop)!
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <!-- Sound Toggle -->
+        <button id="btnSoundToggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" title="Toggle Chimes">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">Chimes On</span>
+        </button>
+
+        <!-- Progress Badge -->
+        <div class="px-4 py-1.5 rounded-xl bg-templeSky border border-sky-200 text-templeNavy font-extrabold text-sm sm:text-base flex items-center gap-2">
+          <span>Matched:</span>
+          <span id="scoreCounter" class="text-emerald-700 text-lg">0 / 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: INSCRIPTION BOARD MATCH                                       -->
+    <!-- ===================================================================== -->
+    <section id="boardModeView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left/Top: 10 Cropped Temple Inscription Photo Slots -->
+      <div class="lg:col-span-8">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-templeNavy flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-templeNavy text-white text-sm flex items-center justify-center">1</span>
+            Temple Inscriptions Around the World
+          </h2>
+          <span class="text-xs font-semibold text-slate-500">Tap or drop a label onto each photo</span>
+        </div>
+
+        <div id="photoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Right/Bottom: Shuffled Language & Temple Label Chips -->
+      <div class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-slate-200/90">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-templeNavy flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-sm flex items-center justify-center">2</span>
+              Language &amp; Temple Labels
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">
+            Tap a label below to select it, then tap the matching temple inscription photo on the left.
+          </p>
+
+          <div id="chipBank" class="flex flex-col gap-2.5 max-h-[68vh] overflow-y-auto pr-1">
+            <!-- Populated dynamically by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: MEMORY FLIP (CONCENTRATION)                                   -->
+    <!-- ===================================================================== -->
+    <section id="memoryModeView" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-bold text-templeNavy">
+          Memory Flip: Match each Temple Inscription Photo with its Language &amp; Temple Card
+        </h2>
+        <div class="text-sm font-bold text-slate-600 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200">
+          Turns: <span id="memoryTurns" class="text-templeNavy">0</span>
+        </div>
+      </div>
+
+      <div id="memoryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4">
+        <!-- 20 Memory Cards populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- LESSON WRAP-UP & COMPLETION MODAL                                       -->
+  <!-- ======================================================================= -->
+  <div id="wrapUpModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-4 border-templeGold overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="bg-templeNavy text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <span id="modalBadge" class="inline-block px-3 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold uppercase tracking-wider mb-1">
+            CTR 6 Lesson Wrap-Up
+          </span>
+          <h2 id="modalTitle" class="text-2xl sm:text-3xl font-bold">Holiness to the Lord</h2>
+        </div>
+        <button onclick="closeWrapUpModal()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-xl flex items-center justify-center cursor-pointer" aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+        <div class="bg-amber-50 border-l-4 border-templeGold p-4 rounded-r-2xl">
+          <p class="font-bold text-templeNavy text-base sm:text-lg">
+            &ldquo;HOLINESS TO THE LORD — THE HOUSE OF THE LORD&rdquo;
+          </p>
+          <p class="text-sm text-slate-700 mt-1">
+            No matter what language is spoken around the world—Spanish, Ukrainian, Portuguese, Korean, Japanese, Samoan, German, Italian, English, or Danish—<strong>every temple has the exact same message carved on the outside!</strong>
+          </p>
+        </div>
+
+        <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-templeSky text-templeNavy font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p>
+              <strong>From Ancient Scripture (Exodus 28:36):</strong> Thousands of years ago, the Lord commanded that a plate of pure gold be engraved with <em>&ldquo;HOLINESS TO THE LORD&rdquo;</em> for the high priest in the ancient tabernacle.
+            </p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-templeSky text-templeNavy font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p>
+              <strong>What &ldquo;Holiness&rdquo; Means:</strong> Being <em>holy</em> means being set apart for God and His sacred work. The temple is Jesus Christ&rsquo;s house—a peaceful, sacred place where families can be sealed together forever.
+            </p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-templeSky text-templeNavy font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <p>
+              <strong>CTR 6 Question to Discuss:</strong> How can we show <em>&ldquo;Holiness to the Lord&rdquo;</em> in our hearts and homes this week as we prepare to enter the temple someday?
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
+          <button onclick="closeWrapUpModal()" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+            Back to Board
+          </button>
+          <button onclick="closeWrapUpModal(); resetCurrentGame();" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow cursor-pointer">
+            Play Again
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Offscreen Canvas used to slice `temples_holiness_to_the_lord_2.jpeg` into 10 tiles -->
+  <canvas id="cropCanvas" class="hidden"></canvas>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. TEMPLE & LANGUAGE DATASET (10 Pairs matching the 2x5 Collage Grid)
+     *    Left Column Top-to-Bottom = Items 1–5 (col: 0, row: 0..4)
+     *    Right Column Top-to-Bottom = Items 6–10 (col: 1, row: 0..4)
+     * =========================================================================
+     */
+    const TEMPLE_ITEMS = [
+      {
+        id: 1,
+        positionLabel: "Left #1",
+        col: 0,
+        row: 0,
+        language: "Spanish",
+        country: "Mexico",
+        flag: "🇲🇽",
+        temple: "Colonia Juárez Chihuahua Mexico Temple",
+        inscription: "SANTIDAD AL SEÑOR / LA CASA DEL SEÑOR",
+        croppedDataUrl: null
+      },
+      {
+        id: 2,
+        positionLabel: "Left #2",
+        col: 0,
+        row: 1,
+        language: "Portuguese",
+        country: "Brazil",
+        flag: "🇧🇷",
+        temple: "Recife Brazil Temple",
+        inscription: "SANTIDADE AO SENHOR / A CASA DO SENHOR",
+        croppedDataUrl: null
+      },
+      {
+        id: 3,
+        positionLabel: "Left #3",
+        col: 0,
+        row: 2,
+        language: "Japanese",
+        country: "Japan",
+        flag: "🇯🇵",
+        temple: "Tokyo Japan Temple",
+        inscription: "聖きを主にささぐ / 主の宮",
+        croppedDataUrl: null
+      },
+      {
+        id: 4,
+        positionLabel: "Left #4",
+        col: 0,
+        row: 3,
+        language: "German",
+        country: "Germany",
+        flag: "🇩🇪",
+        temple: "Freiberg Germany Temple",
+        inscription: "DAS HAUS DES HERRN / HEILIG DEM HERRN",
+        croppedDataUrl: null
+      },
+      {
+        id: 5,
+        positionLabel: "Left #5",
+        col: 0,
+        row: 4,
+        language: "English",
+        country: "United States",
+        flag: "🇺🇸",
+        temple: "Salt Lake Temple",
+        inscription: "HOLINESS TO THE LORD / THE HOUSE OF THE LORD",
+        croppedDataUrl: null
+      },
+      {
+        id: 6,
+        positionLabel: "Right #1",
+        col: 1,
+        row: 0,
+        language: "Ukrainian",
+        country: "Ukraine",
+        flag: "🇺🇦",
+        temple: "Kyiv Ukraine Temple",
+        inscription: "СВЯТИНЯ ДЛЯ ГОСПОДА / ДІМ ГОСПОДА",
+        croppedDataUrl: null
+      },
+      {
+        id: 7,
+        positionLabel: "Right #2",
+        col: 1,
+        row: 1,
+        language: "Korean",
+        country: "South Korea",
+        flag: "🇰🇷",
+        temple: "Seoul Korea Temple",
+        inscription: "주님께 거룩함 / 주님의 집",
+        croppedDataUrl: null
+      },
+      {
+        id: 8,
+        positionLabel: "Right #3",
+        col: 1,
+        row: 2,
+        language: "Samoan",
+        country: "Samoa",
+        flag: "🇼🇸",
+        temple: "Apia Samoa Temple",
+        inscription: "E PAIA I LE ALII / O LE MAOTA O LE ALII",
+        croppedDataUrl: null
+      },
+      {
+        id: 9,
+        positionLabel: "Right #4",
+        col: 1,
+        row: 3,
+        language: "Italian",
+        country: "Italy",
+        flag: "🇮🇹",
+        temple: "Rome Italy Temple",
+        inscription: "SANTITÀ ALL'ETERNO / LA CASA DEL SIGNORE",
+        croppedDataUrl: null
+      },
+      {
+        id: 10,
+        positionLabel: "Right #5",
+        col: 1,
+        row: 4,
+        language: "Danish",
+        country: "Denmark",
+        flag: "🇩🇰",
+        temple: "Copenhagen Denmark Temple",
+        inscription: "HELLIGET HERREN • HERRENS HUS",
+        croppedDataUrl: null
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE
+     * =========================================================================
+     */
+    let currentMode = "board"; // 'board' | 'memory'
+    let teacherKeyActive = false;
+    let soundEnabled = true;
+
+    // Board Match State
+    let selectedChipId = null;
+    let draggedChipId = null;
+    let boardMatchedIds = new Set();
+    let shuffledChips = [];
+
+    // Memory Flip State
+    let memoryCards = [];
+    let flippedIndices = [];
+    let memoryMatchedPairIds = new Set();
+    let memoryLock = false;
+    let memoryTurns = 0;
+
+    /**
+     * =========================================================================
+     * 3. GENTLE WEB AUDIO CHIMES (No external sound URLs required)
+     * =========================================================================
+     */
+    let audioCtx = null;
+
+    function playChime(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        if (type === "match") {
+          // Pleasant uplifting two-note chime (C5 -> E5 -> G5)
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+          });
+        } else if (type === "mismatch") {
+          // Soft low wooden boop
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "win") {
+          // Celebratory arpeggio
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.11 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.55);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.56);
+          });
+        }
+      } catch (err) {
+        // Ignore audio errors if browser policy prevents playback
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundText").textContent = soundEnabled ? "Chimes On" : "Chimes Off";
+    }
+
+    /**
+     * =========================================================================
+     * 4. OFFSCREEN CANVAS IMAGE CROPPING (2 Columns x 5 Rows)
+     * =========================================================================
+     */
+    function sliceCollageImage(imgElement) {
+      const canvas = document.getElementById("cropCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const totalW = imgElement.naturalWidth || imgElement.width;
+      const totalH = imgElement.naturalHeight || imgElement.height;
+
+      const tileW = Math.floor(totalW / 2);
+      const tileH = Math.floor(totalH / 5);
+
+      canvas.width = tileW;
+      canvas.height = tileH;
+
+      TEMPLE_ITEMS.forEach((item) => {
+        ctx.clearRect(0, 0, tileW, tileH);
+        const sx = item.col * tileW;
+        const sy = item.row * tileH;
+        ctx.drawImage(imgElement, sx, sy, tileW, tileH, 0, 0, tileW, tileH);
+        item.croppedDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      });
+
+      document.getElementById("fallbackBanner").classList.add("hidden");
+      renderAll();
+    }
+
+    /**
+     * Generates a clean SVG fallback card if the JPEG hasn't loaded yet,
+     * showing the authentic inscription text so the game remains playable immediately.
+     */
+    function createFallbackSvgUrl(item) {
+      const lines = item.inscription.split(" / ");
+      const line1 = escapeXml(lines[0] || item.inscription);
+      const line2 = escapeXml(lines[1] || "");
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
+          <defs>
+            <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f3efe6"/>
+              <stop offset="100%" stop-color="#dfd7c8"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="320" fill="url(#stone)"/>
+          <rect x="20" y="20" width="560" height="280" rx="14" fill="none" stroke="#b9ae99" stroke-width="3"/>
+          <text x="300" y="142" text-anchor="middle" font-family="Georgia, serif" font-size="25" font-weight="bold" fill="#2c2a26">${line1}</text>
+          <text x="300" y="186" text-anchor="middle" font-family="Georgia, serif" font-size="23" font-weight="bold" fill="#3e3b35">${line2}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+    }
+
+    function escapeXml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function loadDefaultCollage() {
+      // Pre-populate SVG placeholders so UI renders immediately
+      TEMPLE_ITEMS.forEach((item) => {
+        item.croppedDataUrl = createFallbackSvgUrl(item);
+      });
+
+      const img = new Image();
+      img.onload = function () {
+        try {
+          sliceCollageImage(img);
+        } catch (e) {
+          // Tainted canvas if opened via file:// in strict browsers -> show file picker banner
+          document.getElementById("fallbackBanner").classList.remove("hidden");
+          renderAll();
+        }
+      };
+      img.onerror = function () {
+        // Show file picker banner if image file isn't next to index.html yet
+        document.getElementById("fallbackBanner").classList.remove("hidden");
+        renderAll();
+      };
+      img.src = "temples_holiness_to_the_lord_2.jpeg";
+    }
+
+    function handleManualImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          sliceCollageImage(img);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * =========================================================================
+     * 5. UTILITY & GAME CONTROLS
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setGameMode(mode) {
+      currentMode = mode;
+      const btnBoard = document.getElementById("btnModeBoard");
+      const btnMemory = document.getElementById("btnModeMemory");
+      const boardView = document.getElementById("boardModeView");
+      const memoryView = document.getElementById("memoryModeView");
+
+      if (mode === "board") {
+        btnBoard.className = "px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-white text-templeNavy shadow cursor-pointer";
+        btnMemory.className = "px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-sky-100 hover:text-white cursor-pointer";
+        boardView.classList.remove("hidden");
+        memoryView.classList.add("hidden");
+        document.getElementById("statusInstruction").textContent =
+          "Tap a Language & Temple card, then tap its matching Temple Inscription photo (or drag & drop)!";
+      } else {
+        btnMemory.className = "px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-white text-templeNavy shadow cursor-pointer";
+        btnBoard.className = "px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-sky-100 hover:text-white cursor-pointer";
+        memoryView.classList.remove("hidden");
+        boardView.classList.add("hidden");
+        document.getElementById("statusInstruction").textContent =
+          "Flip two cards at a time to match each Temple Inscription photo with its Language & Temple!";
+      }
+
+      updateScoreCounter();
+      renderAll();
+    }
+
+    function toggleTeacherKey() {
+      teacherKeyActive = !teacherKeyActive;
+      const btn = document.getElementById("btnTeacherKey");
+      const label = document.getElementById("teacherKeyLabel");
+
+      if (teacherKeyActive) {
+        btn.className = "px-3.5 py-2 rounded-2xl bg-amber-400 text-slate-900 text-sm font-extrabold shadow transition flex items-center gap-1.5 cursor-pointer";
+        label.textContent = "Teacher Key: On";
+      } else {
+        btn.className = "px-3.5 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/60 text-amber-200 text-sm font-bold transition flex items-center gap-1.5 cursor-pointer";
+        label.textContent = "Teacher Key: Off";
+      }
+
+      renderAll();
+    }
+
+    function updateScoreCounter() {
+      const count = currentMode === "board" ? boardMatchedIds.size : memoryMatchedPairIds.size;
+      document.getElementById("scoreCounter").textContent = `${count} / 10`;
+    }
+
+    function resetCurrentGame() {
+      selectedChipId = null;
+      draggedChipId = null;
+      boardMatchedIds.clear();
+      shuffledChips = shuffleArray(TEMPLE_ITEMS);
+
+      memoryMatchedPairIds.clear();
+      flippedIndices = [];
+      memoryLock = false;
+      memoryTurns = 0;
+      document.getElementById("memoryTurns").textContent = "0";
+      buildMemoryDeck();
+
+      updateScoreCounter();
+      renderAll();
+    }
+
+    function openWrapUpModal(isWin = false) {
+      const badge = document.getElementById("modalBadge");
+      const title = document.getElementById("modalTitle");
+      if (isWin) {
+        badge.textContent = "🎉 All 10 Temples Matched!";
+        title.textContent = "Great Job, CTR 6! Holiness to the Lord";
+      } else {
+        badge.textContent = "CTR 6 Lesson Wrap-Up";
+        title.textContent = "Holiness to the Lord";
+      }
+      document.getElementById("wrapUpModal").classList.remove("hidden");
+    }
+
+    function closeWrapUpModal() {
+      document.getElementById("wrapUpModal").classList.add("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 6. MODE 1: INSCRIPTION BOARD MATCH LOGIC & RENDERING
+     * =========================================================================
+     */
+    function selectChip(id) {
+      if (boardMatchedIds.has(id)) return;
+      selectedChipId = selectedChipId === id ? null : id;
+      renderBoardMode();
+    }
+
+    function handlePhotoSlotClick(targetId) {
+      if (boardMatchedIds.has(targetId)) return;
+
+      if (selectedChipId === null) {
+        // Give gentle visual cue to pick a label first
+        const bank = document.getElementById("chipBank");
+        bank.classList.remove("animate-shake");
+        void bank.offsetWidth;
+        bank.classList.add("animate-shake");
+        document.getElementById("statusInstruction").textContent =
+          "First tap a Language & Temple label on the right, then tap this photo!";
+        return;
+      }
+
+      attemptBoardMatch(selectedChipId, targetId);
+    }
+
+    function handleDragStart(event, chipId) {
+      draggedChipId = chipId;
+      selectedChipId = chipId;
+      event.dataTransfer.setData("text/plain", String(chipId));
+      event.dataTransfer.effectAllowed = "move";
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+    }
+
+    function handleDrop(event, targetId) {
+      event.preventDefault();
+      const rawId = event.dataTransfer.getData("text/plain");
+      const chipId = rawId ? parseInt(rawId, 10) : draggedChipId;
+      if (!chipId || boardMatchedIds.has(targetId)) return;
+      attemptBoardMatch(chipId, targetId);
+    }
+
+    function attemptBoardMatch(chipId, targetId) {
+      const slotEl = document.getElementById(`photo-slot-${targetId}`);
+
+      if (chipId === targetId) {
+        boardMatchedIds.add(targetId);
+        selectedChipId = null;
+        draggedChipId = null;
+        playChime("match");
+        updateScoreCounter();
+        renderBoardMode();
+
+        const updatedSlot = document.getElementById(`photo-slot-${targetId}`);
+        if (updatedSlot) {
+          updatedSlot.classList.add("animate-pop");
+        }
+
+        const matchedItem = TEMPLE_ITEMS.find((t) => t.id === targetId);
+        document.getElementById("statusInstruction").textContent =
+          `Awesome! ${matchedItem.language} — ${matchedItem.temple}!`;
+
+        if (boardMatchedIds.size === TEMPLE_ITEMS.length) {
+          setTimeout(() => {
+            playChime("win");
+            openWrapUpModal(true);
+          }, 550);
+        }
+      } else {
+        playChime("mismatch");
+        if (slotEl) {
+          slotEl.classList.remove("animate-shake");
+          void slotEl.offsetWidth;
+          slotEl.classList.add("animate-shake");
+          slotEl.classList.add("ring-4", "ring-rose-400");
+          setTimeout(() => {
+            slotEl.classList.remove("ring-4", "ring-rose-400");
+          }, 600);
+        }
+        document.getElementById("statusInstruction").textContent =
+          "Not quite! Look closely at the letters and alphabet, and try another temple photo.";
+      }
+    }
+
+    function renderBoardMode() {
+      const photoGrid = document.getElementById("photoGrid");
+      const chipBank = document.getElementById("chipBank");
+
+      // Render 10 Photo Slots in Collage Order (1..10)
+      photoGrid.innerHTML = TEMPLE_ITEMS.map((item) => {
+        const isMatched = boardMatchedIds.has(item.id);
+        const showAnswer = isMatched || teacherKeyActive;
+        const isReadyTarget = selectedChipId !== null && !isMatched;
+
+        return `
+          <div
+            id="photo-slot-${item.id}"
+            onclick="handlePhotoSlotClick(${item.id})"
+            ondragover="handleDragOver(event)"
+            ondrop="handleDrop(event, ${item.id})"
+            class="group relative bg-white rounded-3xl overflow-hidden shadow-md border-3 transition-all select-none ${
+              isMatched
+                ? "border-emerald-500 ring-2 ring-emerald-200"
+                : isReadyTarget
+                ? "border-amber-400 border-dashed hover:border-solid hover:scale-[1.01] cursor-pointer shadow-amber-100"
+                : "border-slate-200 hover:border-sky-300 cursor-pointer"
+            }"
+          >
+            <!-- Cropped Temple Inscription Photo -->
+            <div class="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
+              <img
+                src="${item.croppedDataUrl}"
+                alt="Temple inscription (${item.positionLabel})"
+                class="w-full h-full object-cover"
+                draggable="false"
+              />
+              <!-- Corner Position Pill -->
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900/75 text-white backdrop-blur-xs">
+                ${item.positionLabel}
+              </span>
+
+              ${
+                isMatched
+                  ? `<span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow flex items-center gap-1">
+                      ✓ Matched
+                    </span>`
+                  : ""
+              }
+            </div>
+
+            <!-- Answer / Drop Zone Footer -->
+            <div class="p-3.5 ${isMatched ? "bg-emerald-50/90" : teacherKeyActive ? "bg-amber-50" : "bg-white"}">
+              ${
+                showAnswer
+                  ? `<div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-base">${item.flag}</span>
+                          <span class="font-extrabold text-templeNavy text-base">${item.language}</span>
+                          ${!isMatched && teacherKeyActive ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Teacher Key</span>' : ""}
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-700 leading-snug">${item.temple}</p>
+                      </div>
+                    </div>`
+                  : `<div class="py-1.5 px-3 rounded-xl border-2 border-dashed ${
+                      isReadyTarget ? "border-amber-400 bg-amber-50/60 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-400"
+                    } text-center text-xs sm:text-sm font-bold">
+                      ${isReadyTarget ? "Tap here to place selected label!" : "Waiting for matching label..."}
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Shuffled Chips on the Right
+      const remainingChips = shuffledChips.filter((item) => !boardMatchedIds.has(item.id));
+
+      if (remainingChips.length === 0) {
+        chipBank.innerHTML = `
+          <div class="text-center py-8 px-4 bg-emerald-50 rounded-2xl border-2 border-emerald-200">
+            <div class="text-4xl mb-2">🎉</div>
+            <h3 class="font-bold text-emerald-900 text-lg">All 10 Temples Matched!</h3>
+            <p class="text-sm text-emerald-800 mt-1 mb-4">Every temple around the world points us to Jesus Christ.</p>
+            <button onclick="openWrapUpModal(true)" class="px-4 py-2 rounded-xl bg-templeNavy text-white font-bold text-sm shadow cursor-pointer">
+              Open Lesson Wrap-Up
+            </button>
+          </div>
+        `;
+      } else {
+        chipBank.innerHTML = remainingChips
+          .map((item) => {
+            const isSelected = selectedChipId === item.id;
+            return `
+              <button
+                type="button"
+                draggable="true"
+                ondragstart="handleDragStart(event, ${item.id})"
+                onclick="selectChip(${item.id})"
+                class="w-full text-left p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  isSelected
+                    ? "bg-templeNavy text-white border-templeNavy shadow-lg scale-[1.02] ring-4 ring-amber-300"
+                    : "bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200 hover:border-sky-300 shadow-xs"
+                }"
+              >
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl shrink-0">${item.flag}</span>
+                  <div>
+                    <div class="font-extrabold text-base leading-tight ${isSelected ? "text-amber-300" : "text-templeNavy"}">
+                      ${item.language}
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold mt-0.5 ${isSelected ? "text-white" : "text-slate-600"}">
+                      ${item.temple}
+                    </div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold px-2 py-1 rounded-lg shrink-0 ${
+                  isSelected ? "bg-amber-400 text-slate-900" : "bg-white text-slate-400 border border-slate-200"
+                }">
+                  ${isSelected ? "Selected" : "Tap"}
+                </span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. MODE 2: MEMORY FLIP (20-CARD CONCENTRATION GAME)
+     * =========================================================================
+     */
+    function buildMemoryDeck() {
+      const deck = [];
+      TEMPLE_ITEMS.forEach((item) => {
+        // Card A: Temple Inscription Photo
+        deck.push({
+          uid: `photo-${item.id}`,
+          pairId: item.id,
+          type: "photo",
+          item
+        });
+        // Card B: Language & Temple Name
+        deck.push({
+          uid: `label-${item.id}`,
+          pairId: item.id,
+          type: "label",
+          item
+        });
+      });
+      memoryCards = shuffleArray(deck);
+    }
+
+    function handleMemoryCardClick(index) {
+      if (memoryLock) return;
+      const card = memoryCards[index];
+      if (!card) return;
+      if (memoryMatchedPairIds.has(card.pairId)) return;
+      if (flippedIndices.includes(index)) return;
+
+      flippedIndices.push(index);
+      renderMemoryMode();
+
+      if (flippedIndices.length === 2) {
+        memoryLock = true;
+        memoryTurns += 1;
+        document.getElementById("memoryTurns").textContent = String(memoryTurns);
+
+        const [idx1, idx2] = flippedIndices;
+        const card1 = memoryCards[idx1];
+        const card2 = memoryCards[idx2];
+
+        if (card1.pairId === card2.pairId) {
+          // Match!
+          setTimeout(() => {
+            memoryMatchedPairIds.add(card1.pairId);
+            flippedIndices = [];
+            memoryLock = false;
+            playChime("match");
+            updateScoreCounter();
+            renderMemoryMode();
+
+            if (memoryMatchedPairIds.size === TEMPLE_ITEMS.length) {
+              setTimeout(() => {
+                playChime("win");
+                openWrapUpModal(true);
+              }, 550);
+            }
+          }, 420);
+        } else {
+          // Mismatch -> flip back after a moment so kids can read both cards
+          setTimeout(() => {
+            playChime("mismatch");
+            flippedIndices = [];
+            memoryLock = false;
+            renderMemoryMode();
+          }, 1150);
+        }
+      }
+    }
+
+    function renderMemoryMode() {
+      const grid = document.getElementById("memoryGrid");
+
+      grid.innerHTML = memoryCards
+        .map((card, index) => {
+          const isMatched = memoryMatchedPairIds.has(card.pairId);
+          const isFlipped = flippedIndices.includes(index) || isMatched || teacherKeyActive;
+
+          return `
+            <div
+              onclick="handleMemoryCardClick(${index})"
+              class="memory-card memory-card-perspective h-40 sm:h-44 cursor-pointer select-none ${
+                isFlipped ? "flipped" : ""
+              } ${isMatched ? "matched" : ""}"
+            >
+              <div class="memory-card-inner shadow-md rounded-2xl">
+                <!-- Card Front (Face Down) -->
+                <div class="memory-card-face bg-gradient-to-br from-templeNavy to-slate-800 border-3 border-amber-300/70 flex flex-col items-center justify-center p-3 text-center">
+                  <div class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-300/60 flex items-center justify-center mb-1.5">
+                    <span class="text-amber-300 font-extrabold text-sm">${index + 1}</span>
+                  </div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-sky-100">CTR 6</span>
+                  <span class="text-[11px] text-amber-200/90 mt-0.5">Holiness to the Lord</span>
+                </div>
+
+                <!-- Card Back (Face Up Content) -->
+                <div class="memory-card-face memory-card-back bg-white border-3 ${
+                  isMatched ? "border-emerald-500 bg-emerald-50" : "border-sky-300"
+                } flex flex-col justify-between">
+                  ${
+                    card.type === "photo"
+                      ? `<div class="w-full h-full relative">
+                          <img src="${card.item.croppedDataUrl}" alt="Temple Inscription" class="w-full h-full object-cover" />
+                          <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">
+                            Inscription Photo
+                          </span>
+                          ${isMatched ? '<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">✓</span>' : ""}
+                        </div>`
+                      : `<div class="p-3 h-full flex flex-col items-center justify-center text-center">
+                          <span class="text-2xl mb-1">${card.item.flag}</span>
+                          <div class="font-extrabold text-templeNavy text-sm sm:text-base leading-tight">
+                            ${card.item.language}
+                          </div>
+                          <div class="text-xs font-bold text-slate-600 mt-1 line-clamp-3">
+                            ${card.item.temple}
+                          </div>
+                          ${isMatched ? '<span class="mt-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">Matched ✓</span>' : ""}
+                        </div>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderBoardMode();
+      renderMemoryMode();
+    }
+
+    /**
+     * =========================================================================
+     * 8. INITIALIZATION ON PAGE LOAD
+     * =========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      shuffledChips = shuffleArray(TEMPLE_ITEMS);
+      buildMemoryDeck();
+      loadDefaultCollage();
+      updateScoreCounter();
+    });
+  </script>
+</body>
+</html>
